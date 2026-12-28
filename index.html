@@ -14,9 +14,9 @@
 <meta property="og:title" content="SDKMods">
 <meta property="og:description" content="Making cool things for games, modding and all sorts of custom stuff.">
 <meta property="og:url" content="https://sdkmods.com/">
-<meta property="og:image" content="https://sdkmods.com/og.png">
+<meta property="og:image" content="https://sdkmods.com/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">
 <link rel="preload" href="/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Shantell Sans";src:url(/shantell-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
@@ -26,7 +26,9 @@ body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justi
 svg{display:block;fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .name{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 1.25rem}
 h1{font-size:clamp(3.5rem,11vw,7rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
-.hello{position:relative;width:8.5rem;order:1}
+.greet{display:flex;align-items:flex-start;gap:.25rem}
+.cat{width:clamp(5rem,8vw,6.75rem);margin-top:.5rem;overflow:visible;stroke-width:6}
+.hello{position:relative;width:8.5rem}
 .hello svg{fill:#fff}
 .hello span{color:var(--line);position:absolute;inset:0 0 22%;display:grid;place-items:center;font-size:1.6rem;font-weight:700}
 .bio{max-width:32ch;margin-top:1rem;font-size:clamp(1.25rem,2.4vw,1.6rem);line-height:1.4;text-wrap:balance}
@@ -52,8 +54,8 @@ h2 span{--m:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,var(--paper)));ba
 li p{padding-right:1.25rem;color:var(--soft);font-size:1.0625rem;line-height:1.45}
 a:hover .toy,a:focus-visible .toy{transform:translateY(-8px) rotate(-2deg)}
 a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
-@media(max-width:56rem){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:30rem){body{justify-content:flex-start;padding-top:2rem}.hello{order:-1}h2{margin-right:0;font-size:clamp(.95rem,4.6vw,1.2rem)}li p{font-size:1rem;padding-right:.75rem}}
+@media(max-width:56rem){.greet{order:-1;flex-basis:100%}ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:30rem){body{justify-content:flex-start;padding-top:2rem}h2{margin-right:0;font-size:clamp(.95rem,4.6vw,1.2rem)}li p{font-size:1rem;padding-right:.75rem}}
 @media(prefers-reduced-motion:reduce){.toy,h2 span,.theme svg{transition:none}a:hover .toy,a:focus-visible .toy{transform:none}}
 </style>
 </head>
@@ -62,10 +64,13 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
 <header>
   <div class="name">
     <h1>SDKMods</h1>
+    <div class="greet">
+    <svg class="cat" viewBox="80 14 120 128" aria-hidden="true"><path fill="#fff" d="M104 61c-4-13-5-26-4-37 11 4 20 11 27 21 9-2 18-2 27 0 7-10 16-17 27-21 1 13-1 26-6 38 16 24 12 75-36 75-46 0-52-50-35-76Z"/><path fill="var(--teal)" d="M92 74c28-4 68-4 96 0 5 10 5 24 0 34-12 4-28 4-36 2-5-8-19-8-24 0-12 3-26 2-36-2-5-10-5-24 0-34Z"/></svg>
     <p class="hello">
       <svg viewBox="0 0 136 92" aria-hidden="true"><path d="M24 6C54 2 92 3 115 7c13 3 17 14 16 29-1 18-7 29-20 32-20 3-44 3-60 2-7 8-17 14-30 17 5-7 8-13 8-19C12 66 5 55 5 38 5 20 11 8 24 6Z"/></svg>
       <span>Hello!</span>
     </p>
+    </div>
   </div>
   <p class="bio">Making cool things for games, modding and all sorts of custom stuff.</p>
 </header>
