@@ -7,7 +7,7 @@
 <meta name="description" content="Making cool things for games, modding and all sorts of custom stuff.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17191e" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#303644" media="(prefers-color-scheme: dark)">
 <script>try{document.documentElement.style.colorScheme=localStorage.theme||""}catch{}</script>
 <link rel="canonical" href="https://sdkmods.com/">
 <meta property="og:type" content="website">
@@ -20,14 +20,15 @@
 <link rel="preload" href="/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Shantell Sans";src:url(/shantell-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
-:root{color-scheme:light dark;--paper:light-dark(#fff,#17191e);--ink:light-dark(#20242b,#f1f2f4);--soft:light-dark(#59606b,#a9b0bb);--teal:light-dark(#5fd0b5,#1f8f7a);--jelly:light-dark(#62d8a4,#23936f);--wood:light-dark(#f2b36b,#99602c);--skin:light-dark(#eda873,#a9643a);--frog:light-dark(#7cc96a,#3a8540);--dark:#20242b;--black:light-dark(#20242b,#08090b)}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#303644);--ink:light-dark(#20242b,#f6f7f9);--soft:light-dark(#59606b,#c0c6d1);--line:light-dark(#20242b,#0d0f13);--teal:#5fd0b5;--jelly:#62d8a4;--wood:#f2b36b;--skin:#eda873;--frog:#7cc96a}
 *{box-sizing:border-box;margin:0}
 body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(2.5rem,8vh,5.5rem);max-width:75rem;margin:auto;padding:3rem clamp(1.25rem,4vw,3rem);background:var(--paper);color:var(--ink);font:400 1.125rem/1.5 "Shantell Sans",ui-rounded,system-ui,sans-serif}
-svg{display:block;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+svg{display:block;fill:none;stroke:var(--line);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .name{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 1.25rem}
 h1{font-size:clamp(3.5rem,11vw,7rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
 .hello{position:relative;width:8.5rem;order:1}
-.hello span{position:absolute;inset:0 0 22%;display:grid;place-items:center;font-size:1.6rem;font-weight:700}
+.hello svg{fill:#fff}
+.hello span{color:var(--line);position:absolute;inset:0 0 22%;display:grid;place-items:center;font-size:1.6rem;font-weight:700}
 .bio{max-width:32ch;margin-top:1rem;font-size:clamp(1.25rem,2.4vw,1.6rem);line-height:1.4;text-wrap:balance}
 ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:2.5rem;padding:0;list-style:none}
 a{display:block;height:100%;color:inherit;text-decoration:none;border-radius:.5rem}
@@ -35,19 +36,19 @@ a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 a svg{width:100%;overflow:visible}
 .toy{transform-origin:140px 210px;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
 .fill{stroke:none;transform:translate(6px,5px)}
-.dot{fill:var(--dark);stroke:none}
-.white{fill:#fff;stroke:var(--dark)}
-.on{stroke:var(--dark)}
+.dot{fill:var(--line);stroke:none}
+.white{fill:#fff;stroke:var(--line)}
+.on{stroke:var(--line)}
 .thin{stroke-width:2.5}
 text{stroke:none;font-weight:800;text-anchor:middle}
-.theme{position:absolute;top:1rem;right:1rem;width:3rem;height:3rem;padding:.7rem;border:0;border-radius:50%;background:none;cursor:pointer}
+.theme{position:absolute;top:1rem;right:1rem;width:3.25rem;height:3.25rem;padding:.65rem;border:0;border-radius:50%;background:none;cursor:pointer}
 .theme:focus-visible{outline:3px solid var(--ink)}
 .theme svg{width:100%;overflow:visible;stroke-width:2.2;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
 .theme:hover svg{transform:rotate(-15deg)}
 .moon{stroke:light-dark(var(--ink),transparent)}
 .sun{stroke:light-dark(transparent,var(--ink))}
 h2{margin:.9rem 1rem .15rem 0;font-size:1.4rem;font-weight:700;line-height:1.25}
-h2 span{background:linear-gradient(var(--c),var(--c)) 0 92%/0 .35em no-repeat;transition:background-size .25s ease-out}
+h2 span{--m:light-dark(var(--c),color-mix(in srgb,var(--c) 45%,var(--paper)));background:linear-gradient(var(--m),var(--m)) 0 92%/0 .35em no-repeat;transition:background-size .25s ease-out}
 li p{padding-right:1.25rem;color:var(--soft);font-size:1.0625rem;line-height:1.45}
 a:hover .toy,a:focus-visible .toy{transform:translateY(-8px) rotate(-2deg)}
 a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
@@ -76,7 +77,7 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
       <g class="toy">
         <defs><path id="k" d="M149 38c19 0 33 12 38 28 3 10 4 20 7 28 12-2 20 1 25 8 5 6 7 12 8 19l-15 3c-2-6-6-9-11-8 3 18-2 38-14 52H91c-11-12-15-32-11-56 1-8-1-11-3-12-3 3-5 7-6 11l-13-5c3-12 12-22 25-23 9-1 14-7 19-17 6-18 26-28 47-28Z"/></defs>
         <g class="fill" fill="var(--teal)"><use href="#k"/><rect x="60" y="163" width="160" height="46" rx="11"/></g>
-        <use href="#k" fill="var(--black)"/>
+        <use href="#k" fill="var(--line)"/>
         <path class="white thin" d="M211 122c-3 4-4 10-2 15 2 5 6 3 7 1l3 12c1 4 6 3 6-1v-11c5-1 7-10 3-17ZM58 105c-6 3-9 8-8 13l-5 10c-1 4 4 5 6 2l5-6c5 2 12-4 15-13Z"/>
         <ellipse class="white thin" cx="111" cy="66" rx="9" ry="10"/><ellipse class="white thin" cx="149" cy="69" rx="11" ry="11"/>
         <path class="white thin" d="M94 76c6-6 14 0 22 0 6-6 14-2 20 3 10 5 20 1 27 3-1 10-13 18-29 19-16-1-30-11-40-25Z"/>
@@ -94,17 +95,18 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
     <svg viewBox="0 0 280 224" aria-hidden="true">
       <path d="M0 210c44 2 88-2 140 0s98 2 140 0"/>
       <g class="toy">
-        <path class="fill" fill="var(--jelly)" d="M75 136c-1-32 23-52 49-58 10-3 14-12 16-24 2 12 7 21 17 24 27 6 50 26 49 58ZM139 53c-7-13-25-17-38-13 5 14 23 20 38 13ZM141 53c5-15 25-23 41-18-4 15-24 25-41 18Z"/>
+        <defs><path id="j" d="M75 136c-1-32 23-52 49-58 10-3 14-12 16-24 2 12 7 21 17 24 27 6 50 26 49 58ZM139 53c-7-13-25-17-38-13 5 14 23 20 38 13ZM141 53c5-15 25-23 41-18-4 15-24 25-41 18Z"/></defs>
+        <use href="#j" fill="#fff" stroke="none"/><use href="#j" class="fill" fill="var(--jelly)"/>
         <path d="M75 136c-1-32 23-52 49-58 10-3 14-12 16-24 2 12 7 21 17 24 27 6 50 26 49 58M139 53c-7-13-25-17-38-13 5 14 23 20 38 13ZM141 53c5-15 25-23 41-18-4 15-24 25-41 18Z"/>
         <path stroke="#fff" d="M89 112c3-8 8-13 15-17"/>
         <ellipse class="dot" cx="117" cy="110" rx="7" ry="9"/><ellipse class="dot" cx="163" cy="110" rx="7" ry="9"/><circle cx="120" cy="106" r="2.5" fill="#fff" stroke="none"/><circle cx="166" cy="106" r="2.5" fill="#fff" stroke="none"/>
         <path class="on" d="M132 121c4 6 13 6 17 0"/>
-        <path fill="var(--paper)" stroke="none" d="M63 137c52-2 103-2 154-1l-1 73H64Z"/>
+        <path fill="#fff" stroke="none" d="M63 137c52-2 103-2 154-1l-1 73H64Z"/>
         <path class="fill" fill="var(--wood)" d="M63 137c52-2 103-2 154-1l-1 68H64Z"/>
         <path d="M63 137c52-2 103-2 154-1 1 24 0 49-1 73-51 1-101 1-152 0-1-24-2-48-1-72ZM86 137c1 24 0 48 0 72M194 137c-1 24 0 48 0 72M87 173c36-2 71 0 106-1"/>
         <path fill="var(--jelly)" d="M103 137v16c0 9 15 9 15 0v-16M162 137v10c0 8 13 8 13 0v-10"/>
         <path d="M74 148h1M74 197h1M205 148h1M205 197h1"/>
-        <text x="140" y="196" font-size="15" fill="var(--ink)">CRATEYARD</text>
+        <text x="140" y="196" font-size="15" fill="var(--line)">CRATEYARD</text>
       </g>
     </svg>
     <h2><span>crateyard.com</span></h2>
@@ -114,9 +116,10 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
     <svg viewBox="0 0 280 224" aria-hidden="true">
       <path d="M0 210c52-2 92 1 140 0s90 2 140 0"/>
       <g class="toy">
-        <path class="fill" fill="var(--skin)" d="M71 120c33-1 46-16 49-38 1-8 0-16 0-24 0-20 11-32 31-32 19 0 30 10 30 30 1 16 0 32-1 46 10-1 21 0 29 5 10 7 11 23 3 31 9 6 9 20-1 26 4 7 3 17-7 23 2 8-1 17-9 20-15 4-33 2-43-1-10 2-22 0-32-4-14-6-28-7-45-3-15-23-15-59-4-79Z"/>
+        <defs><path id="t" d="M71 120c33-1 46-16 49-38 1-8 0-16 0-24 0-20 11-32 31-32 19 0 30 10 30 30 1 16 0 32-1 46 10-1 21 0 29 5 10 7 11 23 3 31 9 6 9 20-1 26 4 7 3 17-7 23 2 8-1 17-9 20-15 4-33 2-43-1-10 2-22 0-32-4-14-6-28-7-45-3-15-23-15-59-4-79Z"/></defs>
+        <use href="#t" fill="#fff" stroke="none"/><use href="#t" class="fill" fill="var(--skin)"/>
         <path d="M180 117c1-19 2-41 1-61 0-20-11-30-30-30-20 0-31 12-31 32 0 8 1 16 0 24-3 22-16 37-49 38-11 20-11 56 4 79 17-4 31-3 45 3 10 4 21 6 32 4"/>
-        <path d="M120 64c-9-2-11 5-8 11 2 6 6 7 8 7M182 65c6 0 5 14-1 17M116 166c12-2 21-8 28-17"/>
+        <path fill="var(--skin)" d="M120 64c-9-2-11 5-8 11 2 6 6 7 8 7M182 65c6 0 5 14-1 17"/><path d="M116 166c12-2 21-8 28-17"/>
         <path d="M180 102c10-1 21 0 29 5 10 7 11 26-1 31-12 4-38 10-55 7-8-3-9-15-1-22 8-6 24-3 28-5 4-2 7-5 12-6M153 145c-10 3-11 18-2 21 19 5 47 4 59-2 11-6 11-21 0-27M151 166c-9 4-9 18-1 21 18 5 44 4 55-1 10-5 10-16 5-22M151 187c-7 4-7 15 0 18 13 5 33 5 44 2 9-4 11-13 9-20"/>
         <path class="thin" d="M152 129c4-2 8-2 11-1 1 4 1 7 0 10-4 1-8 1-11 0-1-3-1-6 0-9ZM151 151c4-1 7-1 10 0 1 3 1 7 0 10-3 1-7 1-10 0-1-3-1-7 0-10ZM151 172c3-1 6-1 9 0 1 3 1 6 0 9-3 1-6 1-9 0-1-3-1-6 0-9ZM152 192c3-1 5-1 7 0 1 3 1 5 0 8-2 1-5 1-7 0-1-3-1-5 0-8Z"/>
         <path class="white thin" d="M133 65c0 11 16 11 16 0ZM163.5 65c0 11 13 11 13 0Z"/>
@@ -132,9 +135,9 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
       <path d="M0 210c46 1 94 2 140 0s92-1 140 0"/>
       <g class="toy">
         <defs><path id="b" d="M102 46c14-4 26-15 45-15 23 0 38 13 41 31 10 0 14 8 10 16-3 8-8 12-13 17-13 10-45 13-63 8-14-3-25-9-30-17-10-4-12-14-8-22 1-8 2-14 4-18 4-4 10-3 14 0Z"/>
-        <g id="f"><use href="#b" fill="var(--paper)" stroke="none"/><use href="#b" class="fill" fill="var(--frog)"/><use href="#b"/>
+        <g id="f"><use href="#b" fill="#fff" stroke="none"/><use href="#b" class="fill" fill="var(--frog)"/><use href="#b"/>
         <path class="thin" d="M87 82c13 6 32 6 45-3M133 88c14-3 27 0 26 7-2 6-17 6-33 3M188 62c-13 4-21 16-19 28 2 5 7 4 11 0M190 73c-6 3-10 9-12 15M158 105l15-8M170 105l12-9M107 57c4-6 14-8 21-2"/>
-        <ellipse class="white thin" cx="119" cy="67" rx="9" ry="8.5"/><ellipse class="dot" cx="119" cy="67" rx="5" ry="4"/><ellipse class="white thin" cx="87" cy="56" rx="3.5" ry="6"/><circle class="dot" cx="86" cy="57" r="2"/><circle cx="94" cy="73" r="1.5" fill="var(--ink)" stroke="none"/></g></defs>
+        <ellipse class="white thin" cx="119" cy="67" rx="9" ry="8.5"/><ellipse class="dot" cx="119" cy="67" rx="5" ry="4"/><ellipse class="white thin" cx="87" cy="56" rx="3.5" ry="6"/><circle class="dot" cx="86" cy="57" r="2"/><circle cx="94" cy="73" r="1.5" fill="var(--line)" stroke="none"/></g></defs>
         <use href="#f" y="104"/><use href="#f" y="53"/><use href="#f" y="2"/>
       </g>
     </svg>
