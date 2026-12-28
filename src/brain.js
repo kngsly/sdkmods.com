@@ -3,9 +3,9 @@ import { MathUtils, Vector3 } from "three";
 const { clamp, damp, lerp } = MathUtils, RUN = 7.2, REACH = 1.05;
 
 // Decides what the cat does: watch from the window, chase the yarn, carry it home, sulk when it is taken.
-export function makeBrain({ cat, toy, home, area, keyboard, body, say, walkOnKeys }) {
+export function makeBrain({ cat, toy, home, area, keyboard, body, say, walkOnKeys, onCrash }) {
   const position = home.clone(), landing = new Vector3(clamp(home.x, -area.x, area.x), 0, area.near + 0.3), goal = new Vector3(), mouth = new Vector3(), last = position.clone();
-  let mode = "home", heading = 0, leap = null, holding = false, sulk = 0, waiting = 0, stuck = 0, playing = false, wanted = false, keyTimer = 0, pounce = 0;
+  let mode = "home", heading = 0, leap = null, holding = false, sulk = 0, waiting = 0, stuck = 0, playing = false, wanted = false, keyTimer = 0, pounce = 0, step = 0, rest = 0, pace = 1;
 
   const jump = (to, height, seconds, then) => { leap = { from: position.clone(), to: to.clone(), height, seconds, time: 0, then }; };
   const turnTo = (angle, delta, rate = 12) => {
@@ -18,11 +18,11 @@ export function makeBrain({ cat, toy, home, area, keyboard, body, say, walkOnKey
     goal.set(clamp(x, -area.x, area.x), 0, clamp(z, area.near, area.far));
     const dx = goal.x - position.x, dz = goal.z - position.z, gap = Math.hypot(dx, dz);
     if (gap < near) { cat.goal.speed = 0; return true; }
-    const step = Math.min(gap, RUN * delta * Math.min(1, 0.35 + gap));
-    position.x += (dx / gap) * step;
-    position.z += (dz / gap) * step;
+    const move = Math.min(gap, RUN * pace * delta * Math.min(1, 0.35 + gap));
+    position.x += (dx / gap) * move;
+    position.z += (dz / gap) * move;
     turnTo(Math.atan2(dx, dz), delta);
-    cat.goal.speed = RUN * Math.min(1, 0.35 + gap);
+    cat.goal.speed = RUN * pace * Math.min(1, 0.35 + gap);
     return false;
   }
 
@@ -57,6 +57,15 @@ export function makeBrain({ cat, toy, home, area, keyboard, body, say, walkOnKey
       }
     },
     release() { playing = false; waiting = 0; stuck = 0; },
+    // Too much petting: off to help with the computer.
+    mischief() {
+      if (mode !== "home" || leap) return false;
+      step = rest = 0;
+      say("Time to work.");
+      cat.talk("chirp");
+      jump(landing, 0.9, 0.55, () => { mode = "mischief"; });
+      return true;
+    },
     // Back to the window with nothing to do, for tidying up.
     reset() {
       if (holding) toy.carry(false);
@@ -87,6 +96,23 @@ export function makeBrain({ cat, toy, home, area, keyboard, body, say, walkOnKey
         mood.sit = wanted && !sulk ? 0.45 : 1;
         // Watch for a moment, then join in.
         if (wanted && !sulk && waiting > (playing ? 1.5 : 0.25)) goDown();
+      } else if (mode === "mischief") {
+        // Trot to the end of the keyboard, stroll across it and back, then sit on it.
+        mood.sit = 0;
+        const stops = [[keyboard.x + 2.7, 1], [keyboard.x - 2.1, 0.36], [keyboard.x + 0.1, 0.36]];
+        if (step < stops.length) {
+          const [x, speed] = stops[step];
+          pace = speed;
+          if (runTo(x, keyboard.z, delta) && ++step === 1) say("asdfghjkl;");
+          pace = 1;
+          if (step === stops.length) { onCrash(); say("Oops."); }
+        } else {
+          rest += delta;
+          mood.speed = 0;
+          mood.sit = 1;
+          turnTo(0, delta, 7);
+          if (rest > 3.4) { say("I fixed it."); mode = wanted ? "chase" : holding ? "carry" : "return"; }
+        }
       } else if (mode === "chase") {
         mood.sit = 0;
         if (!wanted) mode = "return";

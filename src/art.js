@@ -5,22 +5,22 @@ export const FONT = '"Shantell Sans", sans-serif';
 
 export const sites = [
   {
-    id: "vrcmods", url: "https://vrcmods.com", name: "vrcmods.com", title: "VRCMods",
+    id: "vrcmods", play: "Start browsing", url: "https://vrcmods.com", name: "vrcmods.com", title: "VRCMods",
     text: "Thousands of free VRChat avatars, models and Unity assets.",
     dark: "#04110f", light: "#4dd0c4", loading: ["Waking up avatars", "Counting polygons", "Asking for the way", "Compiling shaders"],
   },
   {
-    id: "crateyard", url: "https://crateyard.com", name: "crateyard.com", title: "Crateyard",
+    id: "crateyard", play: "Start creating", url: "https://crateyard.com", name: "crateyard.com", title: "Crateyard",
     text: "Make VRChat avatars and 3D assets right in your browser.",
     dark: "#150d16", light: "#ffb454", loading: ["Watering the sprout", "Opening crates", "Rigging the jelly", "Sanding splinters"],
   },
   {
-    id: "sbox", url: "https://sbox.cool", name: "sbox.cool", title: "sbox.cool",
+    id: "sbox", play: "Open the tools", url: "https://sbox.cool", name: "sbox.cool", title: "sbox.cool",
     text: "Free model, material and terrain tools for s&box developers.",
     dark: "#0b0615", light: "#a855f7", loading: ["Raising mountains", "Flexing the thumb", "Importing models", "Baking materials"],
   },
   {
-    id: "buglab", url: "https://buglabgames.com", name: "buglabgames.com", title: "BugLab Games",
+    id: "buglab", play: "Start playing", url: "https://buglabgames.com", name: "buglabgames.com", title: "BugLab Games",
     text: "Free, quirky games for s&box. Making games, not bugs.",
     dark: "#0c2413", light: "#58c66b", loading: ["Stacking frogs", "Hiding bugs", "Labelling jars", "Ribbiting"],
   },
@@ -59,10 +59,10 @@ export async function loadFont() {
 }
 
 // Draws an SVG into a canvas. The font is embedded because SVG images cannot reach page fonts.
-export async function svgCanvas(viewBox, width, height, body) {
+export async function svgCanvas(viewBox, width, height, body, fit = "xMidYMid meet") {
   const image = new Image();
   image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}"><style>${fontFace}text{font-family:S;font-weight:800;stroke:none;text-anchor:middle}${LOGO_STYLE}</style>${body}</svg>`);
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="${width}" height="${height}" preserveAspectRatio="${fit}"><style>${fontFace}text{font-family:S;font-weight:800;stroke:none;text-anchor:middle}${LOGO_STYLE}</style>${body}</svg>`);
   await image.decode();
   return canvas(width, height, (context) => context.drawImage(image, 0, 0, width, height));
 }
@@ -97,48 +97,179 @@ const scenes = {
     <circle cx="534" cy="300" r="52" fill="#e6fbff" fill-opacity=".8"/><path stroke-width="16" d="M500 342L462 402"/><g stroke-width="4"><ellipse cx="534" cy="302" rx="17" ry="23" fill="#e35d4f"/><path d="M534 280V325M517 292L502 284M516 304H499M518 316L504 326M551 292L566 284M552 304H569M550 316L564 326M528 280L520 268M540 280L548 268"/></g></g>`,
 };
 
-const PLACE = { vrcmods: [150, 128, 1.5], crateyard: [150, 132, 1.5], sbox: [156, 118, 1.5], buglab: [152, 122, 1.5] };
-const TITLE_SIZE = { vrcmods: 104, crateyard: 104, sbox: 104, buglab: 78 };
-
-export function coverCanvas(site) {
-  const [x, y, scale] = PLACE[site.id], size = TITLE_SIZE[site.id], paper = site.id === "buglab";
-  return svgCanvas("0 0 620 560", 1024, 925, `${scenes[site.id]}
-    <g class="logo" transform="translate(${x + 8} ${y + 10}) scale(${scale})" opacity=".35" style="filter:blur(5px)">${art.logos[site.id]}</g>
-    <g class="logo" transform="translate(${x} ${y}) scale(${scale})">${art.logos[site.id]}</g>
-    <g font-size="${size}"><text x="316" y="112" fill="#000" fill-opacity=".45">${site.title}</text><text x="310" y="104" fill="url(#tt)" style="stroke:${paper ? "#fff" : "#05070a"};stroke-width:14;paint-order:stroke">${site.title}</text></g>
-    <path fill="${site.dark}" stroke="none" d="M0 492H620V560H0Z"/><path stroke="${site.light}" stroke-width="5" d="M0 492H620"/>
-    <text x="258" y="536" font-size="28" fill="#fff">${site.name}</text>
-    <g transform="translate(512 502)"><path fill="#fff" stroke="none" d="M0 0H94V46H0Z"/><text x="47" y="21" font-size="16" fill="#111">PC CD-ROM</text><path stroke="#111" stroke-width="2" d="M10 28V40M14 28V40M20 28V40M23 28V40M29 28V40M36 28V40M39 28V40M46 28V40M50 28V40M57 28V40M60 28V40M67 28V40M73 28V40M76 28V40M83 28V40"/></g>
-    <path fill="#fff" fill-opacity=".1" stroke="none" d="M0 0H250L60 560H0Z"/>`);
+// Logos are measured and re-centred, because their artwork is not centred in its own box.
+export async function logoCanvas(site) {
+  const source = await svgCanvas("20 0 240 240", 960, 960, `<g class="logo">${art.logos[site.id]}</g>`), size = source.width;
+  const { data } = source.getContext("2d").getImageData(0, 0, size, size);
+  let left = size, right = 0, top = size, bottom = 0;
+  for (let i = 3, n = 0; i < data.length; i += 4, n++) {
+    if (data[i] < 20) continue;
+    const x = n % size, y = (n / size) | 0;
+    left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
+  }
+  const w = right - left + 1, h = bottom - top + 1, scale = 700 / Math.max(w, h);
+  return canvas(720, 720, (c) => c.drawImage(source, left, top, w, h, 360 - (w * scale) / 2, 360 - (h * scale) / 2, w * scale, h * scale));
 }
 
-export const logoCanvas = (site) => svgCanvas("34 16 212 212", 512, 512, `<g class="logo">${art.logos[site.id]}</g>`);
+// The logo as a die-cut sticker: thick white edge, soft shadow.
+function sticker(c, logo, x, y, size, edge, glowColor) {
+  const cut = canvas(logo.width, logo.height, (s, w, h) => { s.drawImage(logo, 0, 0); s.globalCompositeOperation = "source-in"; s.fillStyle = "#fff"; s.fillRect(0, 0, w, h); });
+  const layer = canvas(size + edge * 4, size + edge * 4, (s) => { for (let a = 0; a < 40; a++) s.drawImage(cut, edge * 2 + Math.cos(a * 0.157) * edge, edge * 2 + Math.sin(a * 0.157) * edge, size, size); });
+  const left = x - size / 2, top = y - size / 2;
+  c.save();
+  c.shadowColor = glowColor;
+  c.shadowBlur = edge * 7;
+  c.drawImage(layer, left - edge * 2, top - edge * 2);
+  c.shadowColor = "#000a";
+  c.shadowBlur = edge * 2;
+  c.shadowOffsetY = edge * 1.4;
+  c.drawImage(layer, left - edge * 2, top - edge * 2);
+  c.restore();
+  c.drawImage(logo, left, top, size, size);
+}
 
-export function discCanvas(site, logo) {
-  return canvas(512, 512, (c, w) => {
-    c.beginPath();
-    c.arc(256, 256, 250, 0, 7);
-    c.arc(256, 256, 38, 0, 7, true);
-    c.clip();
-    const shine = c.createConicGradient(0.4, 256, 256);
-    ["#f4f7fb", "#b9c4d2", "#d5f5ff", "#d9c4ff", "#ffd0e4", "#eef2f7", "#b9c4d2", "#cbffe1", "#fff2bd", "#f4f7fb"].forEach((color, i, all) => shine.addColorStop(i / (all.length - 1), color));
+// Chunky box-art lettering: extruded, outlined and shaded, always fitted to the width.
+function lettering(c, text, x, y, width, size, [high, middle, low], deep) {
+  c.save();
+  c.textAlign = "center";
+  c.textBaseline = "alphabetic";
+  c.lineJoin = "round";
+  c.font = `800 ${size}px ${FONT}`;
+  const fit = Math.min(1, width / c.measureText(text).width);
+  size *= fit;
+  c.font = `800 ${size}px ${FONT}`;
+  c.strokeStyle = c.fillStyle = deep;
+  c.lineWidth = size * 0.2;
+  for (let i = 9; i >= 0; i--) { c.strokeText(text, x, y + i * size * 0.012); c.fillText(text, x, y + i * size * 0.012); }
+  c.strokeStyle = "#fff";
+  c.lineWidth = size * 0.075;
+  c.strokeText(text, x, y);
+  const fill = c.createLinearGradient(0, y - size * 0.75, 0, y + size * 0.08);
+  [[0, "#ffffff"], [0.2, high], [0.55, middle], [0.57, low], [1, middle]].forEach(([at, color]) => fill.addColorStop(at, color));
+  c.fillStyle = fill;
+  c.fillText(text, x, y);
+  c.restore();
+}
+
+const METAL = {
+  vrcmods: [["#b8fff2", "#3fd6c0", "#128a7b"], "#03211e", "Dress up. Log in."],
+  crateyard: [["#ffeab0", "#ffb52e", "#d9690f"], "#3b1405", "Build it. Wear it."],
+  sbox: [["#f0dcff", "#b368ff", "#6d1fd0"], "#1c0538", "Tools for makers"],
+  buglab: [["#c9ffcf", "#4fcf63", "#17823a"], "#06280f", "Games, not bugs"],
+};
+
+const background = (site, width, height) => svgCanvas("0 0 620 560", width, height, scenes[site.id], "xMidYMid slice");
+
+export async function coverCanvas(site, logo) {
+  const W = 1200, H = 1180, [metal, deep, line] = METAL[site.id], cover = await background(site, W, H), c = cover.getContext("2d");
+  // Darken the edges so the middle reads first.
+  const vignette = c.createRadialGradient(W / 2, H * 0.5, 260, W / 2, H * 0.5, 860);
+  vignette.addColorStop(0, "#0000");
+  vignette.addColorStop(1, site.id === "buglab" ? "#0a3a1899" : "#000c");
+  c.fillStyle = vignette;
+  c.fillRect(0, 0, W, H);
+  c.save();
+  c.translate(W / 2, 610);
+  c.globalAlpha = 0.2;
+  c.fillStyle = site.light;
+  for (let i = 0; i < 18; i++) { c.rotate(Math.PI / 9); c.beginPath(); c.moveTo(0, 0); c.lineTo(900, -70); c.lineTo(900, 70); c.fill(); }
+  c.restore();
+
+  sticker(c, logo, W / 2, 640, 600, 13, site.light);
+  lettering(c, site.title, W / 2, 232, 1010, 236, metal, deep);
+
+  // Bottom strip: rating, address, format
+  c.fillStyle = site.dark;
+  c.fillRect(0, 1010, W, 170);
+  c.fillStyle = site.light;
+  c.fillRect(0, 1002, W, 10);
+  c.textAlign = "center";
+  c.fillStyle = "#fff";
+  c.font = `800 66px ${FONT}`;
+  c.fillText(site.name, W / 2, 1090, 640);
+  c.fillStyle = site.light;
+  c.font = `700 38px ${FONT}`;
+  c.fillText(line, W / 2, 1142);
+  c.fillStyle = "#fff";
+  c.fillRect(48, 1036, 122, 118);
+  c.fillStyle = "#111";
+  c.font = `800 78px ${FONT}`;
+  c.fillText("M", 109, 1106);
+  c.font = `800 24px ${FONT}`;
+  c.fillText("FOR MEOW", 109, 1140, 108);
+  c.fillStyle = "#fff";
+  c.fillRect(1030, 1036, 122, 118);
+  c.fillStyle = "#111";
+  c.font = `800 46px ${FONT}`;
+  c.fillText("PC", 1091, 1078);
+  c.font = `800 25px ${FONT}`;
+  c.fillText("CD-ROM", 1091, 1106, 108);
+  for (let i = 0; i < 15; i++) c.fillRect(1044 + i * 6.6, 1116, 2 + (i * 7) % 3, 28);
+
+  // Foil frame
+  const foil = c.createLinearGradient(0, 0, W, H);
+  [["#fff", 0], [site.light, 0.25], ["#fff", 0.5], [site.light, 0.75], ["#fff", 1]].forEach(([color, at]) => foil.addColorStop(at, color));
+  c.strokeStyle = foil;
+  c.lineWidth = 14;
+  c.strokeRect(7, 7, W - 14, H - 14);
+  return cover;
+}
+
+export async function discCanvas(site, logo) {
+  const S = 1024, M = S / 2, [metal, deep] = METAL[site.id], picture = await background(site, S, S);
+  const ring = (c, r, color, width) => { c.beginPath(); c.arc(M, M, r, 0, 7); c.strokeStyle = color; c.lineWidth = width; c.stroke(); };
+  return canvas(S, S, (c) => {
+    const annulus = (outside, inside) => { c.beginPath(); c.arc(M, M, outside, 0, Math.PI * 2); c.moveTo(M + inside, M); c.arc(M, M, inside, 0, Math.PI * 2, true); c.clip(); };
+    annulus(508, 64);
+    const shine = c.createConicGradient(0.5, M, M);
+    ["#f4f7fb", "#a9b5c6", "#d5f5ff", "#d9c4ff", "#ffd0e4", "#eef2f7", "#a9b5c6", "#cbffe1", "#fff2bd", "#f4f7fb"].forEach((color, i, all) => shine.addColorStop(i / (all.length - 1), color));
     c.fillStyle = shine;
-    c.fillRect(0, 0, w, w);
-    c.globalAlpha = 0.72;
-    c.fillStyle = site.dark;
-    c.beginPath();
-    c.arc(256, 256, 236, 0, 7);
-    c.arc(256, 256, 92, 0, 7, true);
-    c.fill();
-    c.globalAlpha = 1;
-    c.drawImage(logo, 176, 26, 160, 160);
-    c.fillStyle = "#fff";
+    c.fillRect(0, 0, S, S);
+
+    // Printed area, from the clear hub to just inside the rim
+    c.save();
+    annulus(488, 132);
+    c.drawImage(picture, 0, 0);
+    const shade = c.createRadialGradient(M, M, 150, M, M, 488);
+    shade.addColorStop(0, site.dark + "66");
+    shade.addColorStop(0.72, site.dark + "22");
+    shade.addColorStop(1, site.dark + "f2");
+    c.fillStyle = shade;
+    c.fillRect(0, 0, S, S);
+    c.fillStyle = site.dark + "d9";
+    c.fillRect(0, 648, S, 400);
+    c.fillStyle = site.light;
+    c.fillRect(0, 644, S, 7);
+    c.restore();
+
+    sticker(c, logo, M, 218, 276, 8, site.light);
+    lettering(c, site.title, M, 790, 640, 150, metal, deep);
     c.textAlign = "center";
-    c.font = `800 44px ${FONT}`;
-    c.fillText(site.title, 256, 410);
-    c.strokeStyle = site.light;
-    c.lineWidth = 6;
-    for (const r of [236, 92]) { c.beginPath(); c.arc(256, 256, r, 0, 7); c.stroke(); }
+    c.fillStyle = "#fff";
+    c.font = `700 40px ${FONT}`;
+    c.fillText(site.name, M, 868);
+
+    // Small print around the rim
+    c.fillStyle = "#ffffffd9";
+    c.font = `700 23px ${FONT}`;
+    c.textBaseline = "middle";
+    const print = `${site.title.toUpperCase()} * PLEASE DO NOT LICK THE DISC * DO NOT FEED TO CAT * `.repeat(2), step = (Math.PI * 2) / print.length;
+    [...print].forEach((letter, i) => { c.save(); c.translate(M, M); c.rotate(i * step); c.fillText(letter, 0, -466); c.restore(); });
+
+    // Rainbow sheen over everything
+    c.globalCompositeOperation = "screen";
+    c.globalAlpha = 0.26;
+    const sheen = c.createConicGradient(0.9, M, M);
+    ["#0000", "#7fe8ff", "#0000", "#0000", "#ff9ed8", "#fff3a0", "#0000", "#0000", "#9dffb8", "#0000"].forEach((color, i, all) => sheen.addColorStop(i / (all.length - 1), color));
+    c.fillStyle = sheen;
+    c.fillRect(0, 0, S, S);
+    c.globalCompositeOperation = "source-over";
+    c.globalAlpha = 1;
+    ring(c, 488, site.light, 8);
+    ring(c, 500, "#ffffffaa", 5);
+    ring(c, 132, site.light, 8);
+    ring(c, 98, "#ffffffcc", 6);
+    ring(c, 68, "#8893a5", 8);
   });
 }
 

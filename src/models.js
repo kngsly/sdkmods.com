@@ -4,7 +4,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { canCanvas, canvas, chipsCanvas, discCanvas, floppyCanvas, FONT, gameBoxCanvas, labelCanvas, motherboardCanvas, mousePadCanvas, texture } from "./art.js";
+import { canCanvas, canvas, chipsCanvas, floppyCanvas, FONT, gameBoxCanvas, labelCanvas, motherboardCanvas, mousePadCanvas, texture } from "./art.js";
 
 const paints = new Map(), outlines = new Map(), hulls = new WeakMap();
 
@@ -406,14 +406,41 @@ export function makeTrophy() {
 }
 
 export function makeMouse() {
-  const root = act(new Group(), "mouse"), shell = new SphereGeometry(1, 40, 28).scale(0.3, 0.24, 0.46), position = shell.attributes.position;
-  for (let i = 0; i < position.count; i++) if (position.getY(i) < 0) position.setY(i, position.getY(i) * 0.3);
-  shell.computeVertexNormals();
-  root.add(mesh(shell, paint(PALE, 0.45), { outline: 0.016 }));
-  root.add(mesh(new TorusGeometry(0.302, 0.006, 6, 40, Math.PI).scale(1, 0.72, 1), paint("#5b5546", 0.8), { outline: 0, at: [0, 0.01, -0.08] }));
-  root.add(mesh(box(0.012, 0.02, 0.32, 0.004), paint("#5b5546", 0.8), { outline: 0, at: [0, 0.215, -0.24], turn: [0.42, 0, 0] }));
-  root.add(mesh(new CylinderGeometry(0.06, 0.06, 0.05, 18).rotateZ(Math.PI / 2), paint("#6b7280", 0.6), { outline: 0, at: [0, 0.2, -0.2] }));
+  const root = act(new Group(), "mouse");
+  // One egg shape, reused slightly larger for the two buttons.
+  const egg = (scale, keep) => {
+    const shape = new SphereGeometry(1, 64, 44).scale(0.4 * scale, 0.32 * scale, 0.6 * scale), position = shape.attributes.position, kept = [];
+    for (let i = 0; i < position.count; i++) if (position.getY(i) < 0) position.setY(i, position.getY(i) * 0.3);
+    shape.computeVertexNormals();
+    if (keep) {
+      for (let i = 0; i < shape.index.count; i += 3) {
+        const corners = [0, 1, 2].map((k) => shape.index.getX(i + k));
+        if (corners.every((v) => keep(position.getX(v), position.getY(v), position.getZ(v)))) kept.push(...corners);
+      }
+      shape.setIndex(kept);
+    }
+    return shape;
+  };
+  root.add(mesh(egg(1), paint("#e4e7ee", 0.35), { outline: 0.02 }));
+  for (const side of [-1, 1]) root.add(mesh(egg(1.035, (x, y, z) => x * side > 0.028 && z < -0.1 && y > 0.03), paint("#343946", 0.35), { outline: 0 }));
+  root.add(mesh(new CylinderGeometry(0.095, 0.095, 0.075, 24).rotateZ(Math.PI / 2), glowing("#ff3b2f", 1.5), { outline: 0.01, at: [0, 0.27, -0.27] }));
+  const paw = plane(0.26, 0.26, labelCanvas("SDK", 128, 128, { background: "#e4e7ee", color: "#8a92a3", size: 58 }));
+  paw.rotation.x = -Math.PI / 2 + 0.24;
+  paw.position.set(0, 0.318, 0.2);
+  root.add(paw);
   return root;
+}
+
+// A cable that follows whatever it is plugged into.
+export function makeCord() {
+  const cord = mesh(new BoxGeometry(0.01, 0.01, 0.01), paint("#2a2d36", 0.6), { outline: 0 });
+  cord.frustumCulled = false;
+  cord.raycast = () => {};
+  cord.userData.stretch = (points) => {
+    cord.geometry.dispose();
+    cord.geometry = new TubeGeometry(new CatmullRomCurve3(points), 30, 0.036, 7);
+  };
+  return cord;
 }
 
 export function makeMousePad() {
@@ -455,15 +482,15 @@ export function makeYarn() {
 export const CASE = { w: 2.05, h: 0.17, d: 1.85 };
 
 // Jewel case lying flat: hinged lid with the cover art, disc underneath.
-export function makeCase(site, cover, logo) {
+export function makeCase(site, cover, print) {
   const { w, h, d } = CASE, root = act(new Group(), "case", { site }), black = paint("#17191f", 0.35);
   root.add(mesh(box(w, 0.08, d, 0.025), black, { at: [0, -h / 2 + 0.04, 0], outline: 0.018 }));
   root.add(mesh(new CylinderGeometry(0.1, 0.1, 0.06, 24), paint("#3a3f4c", 0.4), { at: [0.06, 0, 0], outline: 0 }));
   const lid = new Group();
   lid.position.set(-w / 2, -h / 2 + 0.08, 0);
-  lid.add(mesh(box(w, h - 0.08, d, 0.02), new MeshPhysicalMaterial({ color: "#dfe9f5", transparent: true, opacity: 0.1, roughness: 0.05 }), { at: [w / 2, (h - 0.08) / 2, 0], outline: 0.016 }));
+  lid.add(mesh(box(w, h - 0.08, d, 0.02), new MeshPhysicalMaterial({ color: "#dfe9f5", transparent: true, opacity: 0.06, roughness: 0.12, envMapIntensity: 0.4 }), { at: [w / 2, (h - 0.08) / 2, 0], outline: 0.016 }));
   lid.add(mesh(box(0.2, h - 0.078, d + 0.002, 0.02), black, { at: [0.1, (h - 0.08) / 2, 0], outline: 0 }));
-  const art = mesh(new PlaneGeometry(w - 0.22, d - 0.05), new MeshPhysicalMaterial({ map: texture(cover), roughness: 0.55, clearcoat: 0.5, clearcoatRoughness: 0.25, envMapIntensity: 0.55 }), { outline: 0, cast: false, at: [w / 2 + 0.1, h - 0.07, 0], turn: [-Math.PI / 2, 0, 0] });
+  const art = mesh(new PlaneGeometry(w - 0.22, d - 0.05), new MeshPhysicalMaterial({ map: texture(cover), roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.3, envMapIntensity: 0.3 }), { outline: 0, cast: false, at: [w / 2 + 0.1, h - 0.07, 0], turn: [-Math.PI / 2, 0, 0] });
   lid.add(art);
   const spine = plane(d - 0.1, 0.14, labelCanvas(site.title.toUpperCase(), 768, 64, { background: "#17191f", color: "#fff", size: 48 }));
   spine.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
@@ -471,11 +498,10 @@ export function makeCase(site, cover, logo) {
   lid.add(spine);
   root.add(lid);
 
-  const disc = new Group(), face = texture(discCanvas(site, logo));
+  const disc = new Group(), face = texture(print);
   disc.add(mesh(new CircleGeometry(0.8, 72).rotateX(-Math.PI / 2), new MeshPhysicalMaterial({ map: face, alphaTest: 0.5, roughness: 0.18, metalness: 0.25, clearcoat: 1, iridescence: 0.6 }), { outline: 0, at: [0, 0.012, 0] }));
   disc.add(mesh(new CircleGeometry(0.8, 72).rotateX(Math.PI / 2), new MeshPhysicalMaterial({ alphaMap: face, map: face, alphaTest: 0.5, color: "#dfe6ff", roughness: 0.08, metalness: 0.9, iridescence: 1 }), { outline: 0 }));
   disc.position.set(0.06, 0.012, 0);
-  disc.visible = false;
   root.add(disc);
   return { root, lid, disc };
 }

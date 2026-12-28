@@ -126,8 +126,8 @@ export function makeCat() {
   head.add(mouthPoint);
   root.traverse((object) => (object.userData.action = "cat"));
 
-  const pose = { sit: 1, phase: 0, speed: 0, excited: 0, angry: 0, yaw: 0, pitch: 0, blink: 0, nextBlink: 2, talk: 0, squish: 0, reach: 0 };
-  const goal = { sit: 1, speed: 0, excited: 0, angry: 0 };
+  const pose = { sit: 1, phase: 0, speed: 0, excited: 0, angry: 0, happy: 0, yaw: 0, pitch: 0, blink: 0, nextBlink: 2, talk: 0, squish: 0, reach: 0 };
+  const goal = { sit: 1, speed: 0, excited: 0, angry: 0, happy: 0 };
   const looking = new Vector3();
 
   return {
@@ -136,7 +136,7 @@ export function makeCat() {
     squish() { pose.squish = 1; },
     // target is a world position for the cat to look at.
     update(delta, time, target, calm) {
-      for (const name of ["sit", "excited", "angry"]) pose[name] = damp(pose[name], goal[name], 9, delta);
+      for (const name of ["sit", "excited", "angry", "happy"]) pose[name] = damp(pose[name], goal[name], 9, delta);
       pose.speed = damp(pose.speed, goal.speed, 12, delta);
       pose.phase += delta * (4 + pose.speed * 3.1) * (pose.speed > 0.1 ? 1 : 0);
       pose.talk = Math.max(0, pose.talk - delta);
@@ -182,11 +182,11 @@ export function makeCat() {
       const yaw = Math.atan2(looking.x, looking.z), pitch = Math.atan2(-looking.y, Math.hypot(looking.x, looking.z));
       pose.yaw = damp(pose.yaw, clamp(yaw, -0.95, 0.95) * 0.8, 6, delta);
       pose.pitch = damp(pose.pitch, clamp(pitch, -0.5, 0.75) * 0.7, 6, delta);
-      head.rotation.set(pose.pitch, pose.yaw, wiggle * 0.6 + Math.sin(time * 0.9) * 0.025 * alive);
+      head.rotation.set(pose.pitch - pose.happy * 0.16, pose.yaw, wiggle * 0.6 + Math.sin(time * 0.9) * 0.025 * alive + Math.sin(time * 5.5) * 0.13 * pose.happy * alive);
 
       if (time > pose.nextBlink) { pose.blink = 1; pose.nextBlink = time + 2 + Math.random() * 4; }
       pose.blink = Math.max(0, pose.blink - delta * 6);
-      const closed = Math.sin(pose.blink * Math.PI), happy = pose.squish > 0 && angry < 0.3 ? 1 : 0;
+      const closed = Math.sin(pose.blink * Math.PI), happy = angry < 0.3 ? Math.max(pose.happy, pose.squish > 0 ? 1 : 0) : 0;
       for (const { eye, pupil, lid, side } of eyes) {
         const dx = clamp((yaw - pose.yaw) * 0.11, -0.065, 0.065) - side * 0.02, dy = clamp((pose.pitch - pitch) * 0.1, -0.055, 0.055);
         pupil.position.set(dx, dy, 0.152 - (Math.abs(dx) + Math.abs(dy)) * 0.22);

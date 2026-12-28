@@ -87,6 +87,8 @@ export const paper = () => noise("bandpass", 3000, 5200, 0.16, 0.3, 0, 0.8);
 export const boing = () => tone("sine", 240, 560, 0.16, 0.2);
 export const chime = () => [523, 659, 784, 1047].forEach((pitch, i) => tone("triangle", pitch, pitch, 0.5, 0.16, i * 0.09));
 export const meow = () => voice([[0, 520, 700], [0.25, 820, 1700], [0.6, 700, 1200], [1, 430, 600]], 0.55, 0.8);
+export const purr = () => { for (let i = 0; i < 11; i++) noise("lowpass", 240, 120, 0.034, 0.75, i * 0.042); };
+export const crash = () => { tone("square", 196, 196, 0.5, 0.12); tone("square", 277, 277, 0.5, 0.12); noise("lowpass", 1200, 100, 0.3, 0.4); };
 export const chirp = () => voice([[0, 600, 1200], [0.5, 950, 2000], [1, 1150, 2200]], 0.2, 0.6);
 export const grumble = () => voice([[0, 300, 600], [0.4, 380, 1000], [1, 190, 450]], 0.65, 0.9);
 

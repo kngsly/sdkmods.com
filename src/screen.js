@@ -33,7 +33,7 @@ export function makeScreen(logos) {
   const surface = canvas(WIDTH, HEIGHT), c = surface.getContext("2d"), map = texture(surface);
   const material = new ShaderMaterial({ ...CRT, uniforms: { map: { value: map }, time: { value: 0 }, wobble: { value: 0 }, power: { value: 1 }, lines: { value: 1 } } });
   const cursor = { x: 760, y: 560 };
-  let typed = "", reply = "Throw things. The cat likes the yarn.", splash = null, dirty = true, blink = false;
+  let typed = "", reply = "Throw things. The cat likes the yarn.", splash = null, crash = null, dirty = true, blink = false;
 
   function desktop() {
     const back = c.createRadialGradient(WIDTH / 2, 330, 40, WIDTH / 2, 380, 720);
@@ -80,8 +80,56 @@ export function makeScreen(logos) {
     c.restore();
   }
 
+  // Blue screen, then a restart. Seconds at which each stage begins.
+  const STAGES = [["bsod", 0], ["off", 5.2], ["post", 6], ["boot", 9.4], ["done", 11.6]];
+  function crashed() {
+    const { stage, time, keys } = crash, into = time - STAGES.find(([name]) => name === stage)[1], mono = (size, weight = 700) => (c.font = `${weight} ${size}px "Courier New", monospace`);
+    c.fillStyle = stage === "bsod" ? "#0000a8" : "#000";
+    c.fillRect(0, 0, WIDTH, HEIGHT);
+    c.textAlign = "left";
+    c.textBaseline = "alphabetic";
+    if (stage === "bsod") {
+      c.fillStyle = "#c8c8c8";
+      c.fillRect(392, 96, 240, 48);
+      c.fillStyle = "#0000a8";
+      c.textAlign = "center";
+      mono(36);
+      c.fillText("Meowdows", 512, 131);
+      c.textAlign = "left";
+      c.fillStyle = "#fff";
+      mono(33);
+      ["A fatal exception CAT has occurred at", "0028:C0FF33 in PAWS.VXD. The current nap", "will be terminated.", "", "*  There is a cat on the keyboard.", "*  Press any key to continue. The cat has", "   already pressed all of them.", "", `Keys pressed by cat: ${keys}`].forEach((line, i) => c.fillText(line, 110, 214 + i * 46));
+      c.textAlign = "center";
+      c.fillText(`Restarting in ${Math.max(1, Math.ceil(5.2 - into))}${blink ? "_" : " "}`, 512, 680);
+    } else if (stage === "post") {
+      c.fillStyle = "#d5d9e0";
+      mono(31);
+      const memory = Math.min(262144, Math.floor(into / 1.1 * 32) * 8192);
+      ["PURRTRON BIOS v9.0   (C) 2000 Meow Megatrends", "", "CPU  : Meowtel Purrtium III 500 MHz", `RAM  : ${memory}K${memory === 262144 ? " OK" : ""}`, "", "Primary master   : CAT-ROM drive", "Primary slave    : None. Cats do not obey.", "Keyboard         : Detected, hairy", "", "Starting Meowdows 98..."].slice(0, 4 + Math.floor(into * 2.2)).forEach((line, i) => c.fillText(line, 70, 120 + i * 54));
+    } else if (stage === "boot") {
+      const back = c.createLinearGradient(0, 0, 0, HEIGHT);
+      back.addColorStop(0, "#1d63c9");
+      back.addColorStop(1, "#cfe6ff");
+      c.fillStyle = back;
+      c.fillRect(0, 0, WIDTH, HEIGHT);
+      [["#f2503b", 0, 0], ["#7bc043", 1, 0], ["#2d9bf0", 0, 1], ["#ffc83d", 1, 1]].forEach(([color, x, y]) => { c.fillStyle = color; c.fillRect(422 + x * 94, 150 + y * 94, 86, 86); });
+      c.fillStyle = "#fff";
+      for (const [x, y, r] of [[512, 262, 34], [466, 216, 17], [496, 196, 18], [530, 196, 18], [560, 216, 17]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+      c.textAlign = "center";
+      c.font = `800 120px ${FONT}`;
+      c.shadowColor = "#0a2a66";
+      c.shadowBlur = 16;
+      c.fillText("Meowdows 98", 512, 500);
+      c.shadowBlur = 0;
+      c.fillStyle = "#0a2a66";
+      c.fillRect(262, 600, 500, 34);
+      c.fillStyle = "#7ee05a";
+      for (let i = 0; i < 5; i++) c.fillRect(266 + ((into * 420 + i * 34) % 466), 604, 26, 26);
+    }
+  }
+
   function loading() {
-    const { site, progress } = splash, logo = logos[site.id];
+    const { site, progress, ready } = splash, logo = logos[site.id];
     const back = c.createRadialGradient(WIDTH / 2, 300, 20, WIDTH / 2, 340, 640);
     back.addColorStop(0, site.light);
     back.addColorStop(0.45, site.dark);
@@ -99,6 +147,8 @@ export function makeScreen(logos) {
     c.fillStyle = "#fff";
     c.font = `800 88px ${FONT}`;
     c.fillText(site.title, WIDTH / 2, 542);
+    // The page puts its own buttons in this space once loading is done.
+    if (ready) return;
     c.strokeStyle = "#fff";
     c.lineWidth = 5;
     c.strokeRect(192, 584, 640, 48);
@@ -107,7 +157,7 @@ export function makeScreen(logos) {
     for (let i = 0; i < Math.floor(progress * blocks); i++) c.fillRect(200 + i * width, 592, width - 5, 32);
     c.fillStyle = "#e6ebf5";
     c.font = `600 34px ${FONT}`;
-    c.fillText(progress >= 1 ? `Opening ${site.name}` : `${site.loading[Math.min(site.loading.length - 1, Math.floor(progress * site.loading.length))]}...`, WIDTH / 2, 690);
+    c.fillText(`${site.loading[Math.min(site.loading.length - 1, Math.floor(progress * site.loading.length))]}...`, WIDTH / 2, 690);
   }
 
   return {
@@ -120,7 +170,12 @@ export function makeScreen(logos) {
     enter() { const line = typed.trim().toLowerCase(); typed = ""; dirty = true; return line; },
     find: (line) => sites.find((site) => line === site.id || line === site.name || line === site.title.toLowerCase()),
     moveCursor(x, y) { cursor.x = Math.min(990, Math.max(0, x)); cursor.y = Math.min(730, Math.max(0, y)); dirty = true; },
-    splash(site, progress) { splash = site && { site, progress }; dirty = true; },
+    splash(site, progress, ready = false) { splash = site && { site, progress, ready }; dirty = true; },
+    get crashing() { return Boolean(crash); },
+    // onStage hears about each stage, ending with "done".
+    crash(keys, onStage) { crash = { time: 0, stage: "bsod", keys, onStage }; typed = ""; dirty = true; },
+    hurry() { if (crash?.stage === "bsod") crash.time = Math.max(crash.time, 5.2); },
+    abort() { crash = null; dirty = true; },
     degauss() { material.uniforms.wobble.value = 1; },
     toggle() { const { power } = material.uniforms; power.value = power.value > 0.5 ? 0 : 1; return power.value; },
     update(delta, time) {
@@ -128,9 +183,20 @@ export function makeScreen(logos) {
       uniforms.time.value = time % 1000;
       uniforms.wobble.value *= Math.exp(-delta * 3.6);
       if (lit !== blink) { blink = lit; dirty = true; }
+      if (crash) {
+        crash.time += delta;
+        const [stage] = STAGES.findLast(([, at]) => crash.time >= at);
+        dirty = true;
+        if (stage !== crash.stage) {
+          crash.stage = stage;
+          const { onStage } = crash;
+          if (stage === "done") { crash = null; reply = "Recovered from a serious cat."; }
+          onStage(stage);
+        }
+      }
       if (!dirty) return;
       dirty = false;
-      splash ? loading() : desktop();
+      if (splash) loading(); else if (crash) crashed(); else desktop();
       map.needsUpdate = true;
     },
   };
