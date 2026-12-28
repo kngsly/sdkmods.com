@@ -1,0 +1,12 @@
+{
+  "name": "sdkmods.com",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/main.js --outfile app.js --minify --target browser --define DEBUG=false"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.188.0"
+  }
+}
