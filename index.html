@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SDKMods</title>
 <meta name="description" content="Making cool things for games, modding and all sorts of custom stuff.">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17191e" media="(prefers-color-scheme: dark)">
+<script>try{document.documentElement.style.colorScheme=localStorage.theme||""}catch{}</script>
 <link rel="canonical" href="https://sdkmods.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SDKMods">
@@ -17,9 +20,9 @@
 <link rel="preload" href="/shantell-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:"Shantell Sans";src:url(/shantell-sans.woff2) format("woff2");font-weight:400 800;font-display:swap}
-:root{--ink:#20242b;--soft:#59606b;--teal:#5fd0b5;--wood:#f2b36b;--leaf:#8fd468;--sky:#b9a3f5;--goo:#ffd84f}
+:root{color-scheme:light dark;--paper:light-dark(#fff,#17191e);--ink:light-dark(#20242b,#f1f2f4);--soft:light-dark(#59606b,#a9b0bb);--teal:light-dark(#5fd0b5,#1f8f7a);--jelly:light-dark(#62d8a4,#23936f);--wood:light-dark(#f2b36b,#99602c);--skin:light-dark(#eda873,#a9643a);--frog:light-dark(#7cc96a,#3a8540);--dark:#20242b;--black:light-dark(#20242b,#08090b)}
 *{box-sizing:border-box;margin:0}
-body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(2.5rem,8vh,5.5rem);max-width:75rem;margin:auto;padding:3rem clamp(1.25rem,4vw,3rem);background:#fff;color:var(--ink);font:400 1.125rem/1.5 "Shantell Sans",ui-rounded,system-ui,sans-serif}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(2.5rem,8vh,5.5rem);max-width:75rem;margin:auto;padding:3rem clamp(1.25rem,4vw,3rem);background:var(--paper);color:var(--ink);font:400 1.125rem/1.5 "Shantell Sans",ui-rounded,system-ui,sans-serif}
 svg{display:block;fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .name{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 1.25rem}
 h1{font-size:clamp(3.5rem,11vw,7rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
@@ -32,7 +35,17 @@ a:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
 a svg{width:100%;overflow:visible}
 .toy{transform-origin:140px 210px;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
 .fill{stroke:none;transform:translate(6px,5px)}
-.solid{fill:var(--ink);stroke:none}
+.dot{fill:var(--dark);stroke:none}
+.white{fill:#fff;stroke:var(--dark)}
+.on{stroke:var(--dark)}
+.thin{stroke-width:2.5}
+text{stroke:none;font-weight:800;text-anchor:middle}
+.theme{position:absolute;top:1rem;right:1rem;width:3rem;height:3rem;padding:.7rem;border:0;border-radius:50%;background:none;cursor:pointer}
+.theme:focus-visible{outline:3px solid var(--ink)}
+.theme svg{width:100%;overflow:visible;stroke-width:2.2;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+.theme:hover svg{transform:rotate(-15deg)}
+.moon{stroke:light-dark(var(--ink),transparent)}
+.sun{stroke:light-dark(transparent,var(--ink))}
 h2{margin:.9rem 1rem .15rem 0;font-size:1.4rem;font-weight:700;line-height:1.25}
 h2 span{background:linear-gradient(var(--c),var(--c)) 0 92%/0 .35em no-repeat;transition:background-size .25s ease-out}
 li p{padding-right:1.25rem;color:var(--soft);font-size:1.0625rem;line-height:1.45}
@@ -40,10 +53,11 @@ a:hover .toy,a:focus-visible .toy{transform:translateY(-8px) rotate(-2deg)}
 a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
 @media(max-width:56rem){ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:30rem){body{justify-content:flex-start;padding-top:2rem}.hello{order:-1}h2{margin-right:0;font-size:clamp(.95rem,4.6vw,1.2rem)}li p{font-size:1rem;padding-right:.75rem}}
-@media(prefers-reduced-motion:reduce){.toy,h2 span{transition:none}a:hover .toy,a:focus-visible .toy{transform:none}}
+@media(prefers-reduced-motion:reduce){.toy,h2 span,.theme svg{transition:none}a:hover .toy,a:focus-visible .toy{transform:none}}
 </style>
 </head>
 <body>
+<button class="theme" type="button" aria-label="Switch between light and dark" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5C15 17 8 13 9.5 4 4 6 2 12 5 16.5 9 22 17 21 20 14.5Z"/><path class="sun" d="M12 7.5c3 0 4.6 2 4.5 4.6-.1 2.7-2 4.4-4.6 4.4S7.4 14.6 7.5 12 9.3 7.5 12 7.5ZM12 1.5v2M12 20.5v2M1.5 12h2M20.5 12h2M4.6 4.7 6 6M18 18l1.4 1.3M19.3 4.6 18 6M6 18l-1.4 1.4"/></svg></button>
 <header>
   <div class="name">
     <h1>SDKMods</h1>
@@ -60,15 +74,17 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
     <svg viewBox="0 0 280 224" aria-hidden="true">
       <path d="M0 210c50-2 90 2 140 1s96-3 140-1"/>
       <g class="toy">
-        <path class="fill" fill="var(--teal)" d="M92 74c28-4 68-4 96 0 5 10 5 24 0 34-12 4-28 4-36 2-5-8-19-8-24 0-12 3-26 2-36-2-5-10-5-24 0-34ZM112 138c-5 12-5 27-2 36 18 5 42 5 60 0 3-14 3-26-3-38Z"/>
-        <path d="M125 177c-1 12-2 22-3 32h-13M156 177c0 12 1 22 2 32h13"/>
-        <path d="M113 133c-6 15-6 32-3 41 18 5 42 5 60 0 3-14 3-28-3-41"/>
-        <path d="M110 146c-11 5-17 16-17 29M170 145c16-5 28-18 33-37"/>
-        <path d="M205 90c7-1 11 4 10 10-1 5-6 9-12 8-6-2-8-7-6-12 1-4 4-6 8-6Z"/>
-        <path d="M226 84l9-7M229 99l12 1"/>
-        <path d="M104 61c-4-13-5-26-4-37 11 4 20 11 27 21 9-2 18-2 27 0 7-10 16-17 27-21 1 13-1 26-6 38 4 4 6 8 8 12M96 108c7 18 23 29 43 29 21 0 37-11 44-29M104 61c-4 4-6 8-7 12"/>
-        <path d="M92 74c28-4 68-4 96 0 5 10 5 24 0 34-12 4-28 4-36 2-5-8-19-8-24 0-12 3-26 2-36-2-5-10-5-24 0-34Z"/>
-        <path d="M104 86c5-1 10-2 16-2M130 122c5 6 15 6 20 0"/>
+        <defs><path id="k" d="M149 38c19 0 33 12 38 28 3 10 4 20 7 28 12-2 20 1 25 8 5 6 7 12 8 19l-15 3c-2-6-6-9-11-8 3 18-2 38-14 52H91c-11-12-15-32-11-56 1-8-1-11-3-12-3 3-5 7-6 11l-13-5c3-12 12-22 25-23 9-1 14-7 19-17 6-18 26-28 47-28Z"/></defs>
+        <g class="fill" fill="var(--teal)"><use href="#k"/><rect x="60" y="163" width="160" height="46" rx="11"/></g>
+        <use href="#k" fill="var(--black)"/>
+        <path class="white thin" d="M211 122c-3 4-4 10-2 15 2 5 6 3 7 1l3 12c1 4 6 3 6-1v-11c5-1 7-10 3-17ZM58 105c-6 3-9 8-8 13l-5 10c-1 4 4 5 6 2l5-6c5 2 12-4 15-13Z"/>
+        <ellipse class="white thin" cx="111" cy="66" rx="9" ry="10"/><ellipse class="white thin" cx="149" cy="69" rx="11" ry="11"/>
+        <path class="white thin" d="M94 76c6-6 14 0 22 0 6-6 14-2 20 3 10 5 20 1 27 3-1 10-13 18-29 19-16-1-30-11-40-25Z"/>
+        <path class="on thin" d="M95 77c13 7 21 12 35 13 14 1 24-2 32-7"/>
+        <circle class="dot" cx="108" cy="65" r="5"/><circle class="dot" cx="146" cy="70" r="6"/><circle class="dot" cx="121" cy="79" r="1.5"/><circle class="dot" cx="129" cy="80" r="1.5"/>
+        <path fill="#fff" d="M71 164c46-2 92-1 138 0 8 0 11 4 11 11 1 8 1 16 0 23 0 8-4 11-11 11-46 1-92 1-138 0-8 0-11-4-11-11-1-8-1-16 0-23 0-7 4-11 11-11Z"/>
+        <path fill="#20242b" stroke="none" d="M133 168c25-1 50-1 74 0 6 0 9 3 9 8v21c0 5-3 8-9 8-24 1-49 1-74 0-5 0-8-3-8-8v-21c0-5 3-8 8-8Z"/>
+        <text x="94" y="195" font-size="24" fill="#20242b">VRC</text><text x="170" y="195" font-size="24" fill="#fff">MODS</text>
       </g>
     </svg>
     <h2><span>vrcmods.com</span></h2>
@@ -78,46 +94,48 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
     <svg viewBox="0 0 280 224" aria-hidden="true">
       <path d="M0 210c44 2 88-2 140 0s98 2 140 0"/>
       <g class="toy">
-        <path class="fill" fill="var(--leaf)" d="M92 129c-2-39 20-63 49-63s49 26 47 62ZM139 44c-11-14-25-14-33-8 6 12 20 16 33 8ZM139 44c7-16 23-20 33-15-4 14-18 21-33 15Z"/>
-        <path class="fill" fill="var(--wood)" d="M74 130l132-2-2 81-127 1Z"/>
-        <path d="M92 128c-2-38 20-62 49-62s49 26 47 61"/>
-        <path d="M141 66c0-8-1-15-2-22-11-14-25-14-33-8 6 12 20 16 33 8 7-16 23-20 33-15-4 14-18 21-33 15"/>
-        <path d="M133 110c4 6 12 6 16 0"/>
-        <circle class="solid" cx="124" cy="101" r="5"/><circle class="solid" cx="158" cy="100" r="5"/>
-        <path d="M70 129c46-2 92-2 140-1l-3 82c-44 1-88 1-133 0ZM72 156c46-1 90 0 136-1M74 183c44 1 90-1 133 0"/>
-        <path d="M84 143h1M196 142h1M85 170h1M195 169h1M86 197h1M194 197h1"/>
+        <path class="fill" fill="var(--jelly)" d="M75 136c-1-32 23-52 49-58 10-3 14-12 16-24 2 12 7 21 17 24 27 6 50 26 49 58ZM139 53c-7-13-25-17-38-13 5 14 23 20 38 13ZM141 53c5-15 25-23 41-18-4 15-24 25-41 18Z"/>
+        <path d="M75 136c-1-32 23-52 49-58 10-3 14-12 16-24 2 12 7 21 17 24 27 6 50 26 49 58M139 53c-7-13-25-17-38-13 5 14 23 20 38 13ZM141 53c5-15 25-23 41-18-4 15-24 25-41 18Z"/>
+        <path stroke="#fff" d="M89 112c3-8 8-13 15-17"/>
+        <ellipse class="dot" cx="117" cy="110" rx="7" ry="9"/><ellipse class="dot" cx="163" cy="110" rx="7" ry="9"/><circle cx="120" cy="106" r="2.5" fill="#fff" stroke="none"/><circle cx="166" cy="106" r="2.5" fill="#fff" stroke="none"/>
+        <path class="on" d="M132 121c4 6 13 6 17 0"/>
+        <path fill="var(--paper)" stroke="none" d="M63 137c52-2 103-2 154-1l-1 73H64Z"/>
+        <path class="fill" fill="var(--wood)" d="M63 137c52-2 103-2 154-1l-1 68H64Z"/>
+        <path d="M63 137c52-2 103-2 154-1 1 24 0 49-1 73-51 1-101 1-152 0-1-24-2-48-1-72ZM86 137c1 24 0 48 0 72M194 137c-1 24 0 48 0 72M87 173c36-2 71 0 106-1"/>
+        <path fill="var(--jelly)" d="M103 137v16c0 9 15 9 15 0v-16M162 137v10c0 8 13 8 13 0v-10"/>
+        <path d="M74 148h1M74 197h1M205 148h1M205 197h1"/>
+        <text x="140" y="196" font-size="15" fill="var(--ink)">CRATEYARD</text>
       </g>
     </svg>
     <h2><span>crateyard.com</span></h2>
     <p>Make VRChat avatars and 3D assets right in your browser.</p>
   </a></li>
-  <li><a href="https://sbox.cool" style="--c:var(--sky)">
+  <li><a href="https://sbox.cool" style="--c:var(--skin)">
     <svg viewBox="0 0 280 224" aria-hidden="true">
       <path d="M0 210c52-2 92 1 140 0s90 2 140 0"/>
       <g class="toy">
-        <path class="fill" fill="var(--leaf)" d="M40 150c16-10 26-38 40-52 8 6 14 20 20 26 12-24 24-58 42-76 14 14 24 44 34 64 8-8 14-16 22-20 14 12 26 38 42 48-28 16-60 32-90 46-30-10-70-26-110-36Z"/>
-        <path fill="#fff" d="M40 150l1 22c39 12 77 28 109 38 34-14 64-30 90-46v-24c-28 16-60 32-90 46-30-10-70-26-110-36Z"/>
-        <path class="fill" fill="var(--sky)" d="M142 24l22 7-22 8Z"/>
-        <path d="M40 150c16-10 26-38 40-52 8 6 14 20 20 26 12-24 24-58 42-76 14 14 24 44 34 64 8-8 14-16 22-20 14 12 26 38 42 48M150 187v22"/>
-        <path fill="#fff" d="M127 74c5-10 9-19 15-26 7 7 12 17 17 29-5-1-7 5-11 7-4-2-5-7-9-7-4 1-6 0-12-3Z"/>
-        <path d="M142 47V23l22 8-21 8"/>
-        <path d="M100 124c3 7 6 13 11 18M176 112c-4 7-6 14-7 22M80 98c-1 9 0 17 3 24M198 92c2 9 3 17 2 25"/>
+        <path class="fill" fill="var(--skin)" d="M71 120c33-1 46-16 49-38 1-8 0-16 0-24 0-20 11-32 31-32 19 0 30 10 30 30 1 16 0 32-1 46 10-1 21 0 29 5 10 7 11 23 3 31 9 6 9 20-1 26 4 7 3 17-7 23 2 8-1 17-9 20-15 4-33 2-43-1-10 2-22 0-32-4-14-6-28-7-45-3-15-23-15-59-4-79Z"/>
+        <path d="M180 117c1-19 2-41 1-61 0-20-11-30-30-30-20 0-31 12-31 32 0 8 1 16 0 24-3 22-16 37-49 38-11 20-11 56 4 79 17-4 31-3 45 3 10 4 21 6 32 4"/>
+        <path d="M120 64c-9-2-11 5-8 11 2 6 6 7 8 7M182 65c6 0 5 14-1 17M116 166c12-2 21-8 28-17"/>
+        <path d="M180 102c10-1 21 0 29 5 10 7 11 26-1 31-12 4-38 10-55 7-8-3-9-15-1-22 8-6 24-3 28-5 4-2 7-5 12-6M153 145c-10 3-11 18-2 21 19 5 47 4 59-2 11-6 11-21 0-27M151 166c-9 4-9 18-1 21 18 5 44 4 55-1 10-5 10-16 5-22M151 187c-7 4-7 15 0 18 13 5 33 5 44 2 9-4 11-13 9-20"/>
+        <path class="thin" d="M152 129c4-2 8-2 11-1 1 4 1 7 0 10-4 1-8 1-11 0-1-3-1-6 0-9ZM151 151c4-1 7-1 10 0 1 3 1 7 0 10-3 1-7 1-10 0-1-3-1-7 0-10ZM151 172c3-1 6-1 9 0 1 3 1 6 0 9-3 1-6 1-9 0-1-3-1-6 0-9ZM152 192c3-1 5-1 7 0 1 3 1 5 0 8-2 1-5 1-7 0-1-3-1-5 0-8Z"/>
+        <path class="white thin" d="M133 65c0 11 16 11 16 0ZM163.5 65c0 11 13 11 13 0Z"/>
+        <circle class="dot" cx="142" cy="68" r="3"/><circle class="dot" cx="170" cy="68" r="3"/>
+        <path class="thin" d="M133 65c0-10 16-10 16 0ZM163.5 65c0-10 13-10 13 0ZM154 74c2 4 7 4 9 0M140 80c9 9 26 9 35 0M152 95c4 2 8 2 12 0"/>
       </g>
     </svg>
     <h2><span>sbox.cool</span></h2>
     <p>Free model, material and terrain tools for s&amp;box developers.</p>
   </a></li>
-  <li><a href="https://buglabgames.com" style="--c:var(--goo)">
+  <li><a href="https://buglabgames.com" style="--c:var(--frog)">
     <svg viewBox="0 0 280 224" aria-hidden="true">
       <path d="M0 210c46 1 94 2 140 0s92-1 140 0"/>
       <g class="toy">
-        <path class="fill" fill="var(--goo)" d="M97 146c14-6 28 5 43 0s28-5 43 0c8 15 15 29 20 42 5 12 0 21-13 22-30 1-66 1-98 0-14 0-20-8-16-22 6-14 13-28 21-42Z"/>
-        <path d="M121 40c12-2 26-2 39-1M127 41c2 18 1 34 0 47-17 36-39 72-51 100-4 14 2 22 16 22 32 1 68 1 98 0 13-1 18-10 13-22-13-28-33-66-49-100-1-18-1-32 0-48"/>
-        <path d="M97 146c14-6 28 5 43 0s28-5 43 0"/>
-        <path fill="#fff" d="M117 184c0-12 11-19 25-19s24 8 24 19c0 10-10 16-24 16s-25-6-25-16Z"/>
-        <path d="M142 165v34M128 167c-1-6-4-9-9-10M156 167c1-6 4-9 9-10M117 181l-11-3M118 190l-11 5M166 181l11-3M165 190l11 5"/>
-        <circle class="solid" cx="130" cy="180" r="4"/><circle class="solid" cx="154" cy="180" r="4"/>
-        <circle cx="137" cy="122" r="6"/><circle cx="148" cy="98" r="4"/><circle cx="140" cy="22" r="6"/><circle cx="156" cy="8" r="4"/>
+        <defs><path id="b" d="M102 46c14-4 26-15 45-15 23 0 38 13 41 31 10 0 14 8 10 16-3 8-8 12-13 17-13 10-45 13-63 8-14-3-25-9-30-17-10-4-12-14-8-22 1-8 2-14 4-18 4-4 10-3 14 0Z"/>
+        <g id="f"><use href="#b" fill="var(--paper)" stroke="none"/><use href="#b" class="fill" fill="var(--frog)"/><use href="#b"/>
+        <path class="thin" d="M87 82c13 6 32 6 45-3M133 88c14-3 27 0 26 7-2 6-17 6-33 3M188 62c-13 4-21 16-19 28 2 5 7 4 11 0M190 73c-6 3-10 9-12 15M158 105l15-8M170 105l12-9M107 57c4-6 14-8 21-2"/>
+        <ellipse class="white thin" cx="119" cy="67" rx="9" ry="8.5"/><ellipse class="dot" cx="119" cy="67" rx="5" ry="4"/><ellipse class="white thin" cx="87" cy="56" rx="3.5" ry="6"/><circle class="dot" cx="86" cy="57" r="2"/><circle cx="94" cy="73" r="1.5" fill="var(--ink)" stroke="none"/></g></defs>
+        <use href="#f" y="104"/><use href="#f" y="53"/><use href="#f" y="2"/>
       </g>
     </svg>
     <h2><span>buglabgames.com</span></h2>
@@ -125,5 +143,14 @@ a:hover h2 span,a:focus-visible h2 span{background-size:100% .35em}
   </a></li>
 </ul>
 </main>
+<script>
+const button=document.querySelector(".theme"),root=document.documentElement;
+button.hidden=false;
+button.onclick=()=>{
+  const dark=(root.style.colorScheme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"))=="dark";
+  root.style.colorScheme=dark?"light":"dark";
+  try{localStorage.theme=root.style.colorScheme}catch{}
+};
+</script>
 </body>
 </html>
